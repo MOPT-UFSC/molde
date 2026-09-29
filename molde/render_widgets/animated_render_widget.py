@@ -88,6 +88,7 @@ class AnimatedRenderWidget(CommonRenderWidget):
             self._animation_frame = (
                 self._animation_frame + 1
             ) % self._animation_total_frames
+
             self.update_animation(self._animation_frame)
             self._animation_last_time = time()
 
@@ -110,6 +111,7 @@ class AnimatedRenderWidget(CommonRenderWidget):
         logging.info("Generating video frames...")
         images = list()
         for i in range(self._animation_total_frames):
+            logging.info(f"Generating frame [{i}/{self._animation_total_frames}]")
             self.update_animation(i)
             screenshot = self.get_screenshot().resize([1920, 1080])
             images.append(screenshot)
@@ -117,7 +119,7 @@ class AnimatedRenderWidget(CommonRenderWidget):
 
         # recover the playing animation status
         self.playing_animation = previous_state
-        
+
         logging.info("Saving video to file...")
         clip = ImageSequenceClip(frames, self._animation_fps)
         clip = clip.loop(duration = clip.duration * n_loops)
@@ -143,6 +145,7 @@ class AnimatedRenderWidget(CommonRenderWidget):
         logging.info("Generating animation frames...")
         images:list[Image.Image] = list()
         for i in range(self._animation_total_frames):
+            logging.info(f"Generating frame [{i}/{self._animation_total_frames}]")
             self.update_animation(i)
             screenshot = self.get_screenshot().convert("RGB").resize([1280, 720])
             if is_gif:
