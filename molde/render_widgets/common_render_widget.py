@@ -1,12 +1,12 @@
+from enum import StrEnum, auto
 from pathlib import Path
 from threading import Lock
 from typing import Literal
 
 from PIL import Image
-
-from qtpy.QtCore import Signal, Qt, QSize
+from qtpy.QtCore import QSize, Qt, Signal
+from qtpy.QtGui import QCursor, QPixmap
 from qtpy.QtWidgets import QFrame, QStackedLayout
-from qtpy.QtGui import QPixmap, QCursor
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkCommonCore import VTK_FONT_FILE, vtkLookupTable
@@ -21,11 +21,11 @@ from vtkmodules.vtkRenderingAnnotation import (
     vtkScalarBarActor,
 )
 from vtkmodules.vtkRenderingCore import (
-    vtkLight,
     vtkActor,
+    vtkInteractorStyle,
+    vtkLight,
     vtkRenderer,
     vtkTextActor,
-    vtkInteractorStyle,
     vtkTextProperty,
     vtkWindowToImageFilter,
 )
@@ -33,6 +33,12 @@ from vtkmodules.vtkRenderingCore import (
 from molde import MOLDE_DIR
 from molde.colors import Color
 from molde.interactor_styles import ArcballCameraInteractorStyle
+
+
+class FontWeights(StrEnum):
+    LIGHT = auto()
+    REGULAR = auto()
+    BOLD = auto()
 
 
 class CommonRenderWidget(QFrame):
@@ -205,7 +211,7 @@ class CommonRenderWidget(QFrame):
         self.scale_bar_actor.AllAxesOff()
         self.renderer.AddActor(self.scale_bar_actor)
 
-        font_file = MOLDE_DIR / "fonts/IBMPlexMono-Regular.ttf"
+        font_file = self.get_font_path(FontWeights.REGULAR)
 
         title_property: vtkTextProperty
         title_property = self.scale_bar_actor.GetLegendTitleProperty()
@@ -237,7 +243,7 @@ class CommonRenderWidget(QFrame):
             lookup_table = vtkLookupTable()
             lookup_table.Build()
 
-        font_file = MOLDE_DIR / "fonts/IBMPlexMono-Regular.ttf"
+        font_file = self.get_font_path(FontWeights.REGULAR)
 
         self.colorbar_actor = vtkScalarBarActor()
         self.colorbar_actor.SetLabelFormat("%1.0e ")
@@ -273,7 +279,7 @@ class CommonRenderWidget(QFrame):
         self.set_theme(self._current_theme)
 
     def create_info_text(self):
-        font_file = MOLDE_DIR / "fonts/IBMPlexMono-Bold.ttf"
+        font_file = self.get_font_path(FontWeights.BOLD)
 
         self.text_actor = vtkTextActor()
         self.renderer.AddActor2D(self.text_actor)
@@ -430,7 +436,7 @@ class CommonRenderWidget(QFrame):
         self.renderer.ResetCameraClippingRange()
         self.renderer.GetActiveCamera().Modified()
         self.update()
-    
+
     def add_render_tool(self, tool_class):
         tool = tool_class()
 
@@ -449,3 +455,14 @@ class CommonRenderWidget(QFrame):
             custom_pixmap = custom_pixmap.scaled(QSize(30, 30), Qt.KeepAspectRatio)
             custom_cursor = QCursor(custom_pixmap, hotX=0, hotY=0)
             self.setCursor(custom_cursor)
+
+    def get_font_path(self, weight: FontWeights = FontWeights.REGULAR):
+        match weight:
+            case FontWeights.LIGHT:
+                return MOLDE_DIR / "fonts/Lilex-Light.ttf"
+            case FontWeights.REGULAR:
+                return MOLDE_DIR / "fonts/Lilex-Regular.ttf"
+            case FontWeights.BOLD:
+                return MOLDE_DIR / "fonts/Lilex-Bold.ttf"
+            case _:
+                return MOLDE_DIR / "fonts/Lilex-Regular.ttf"
