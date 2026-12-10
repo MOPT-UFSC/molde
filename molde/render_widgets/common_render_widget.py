@@ -285,7 +285,7 @@ class CommonRenderWidget(QFrame):
         self.renderer.AddActor2D(self.text_actor)
 
         info_text_property = self.text_actor.GetTextProperty()
-        info_text_property.SetFontSize(14)
+        info_text_property.SetFontSize(15)
         info_text_property.SetVerticalJustificationToTop()
         info_text_property.SetColor((0.2, 0.2, 0.2))
         info_text_property.SetLineSpacing(1.3)
